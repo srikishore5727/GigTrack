@@ -5,7 +5,7 @@
 [![Hackathon](https://img.shields.io/badge/Kalvium-BuildReal%20Hackathon-1f3864?style=flat-square&logo=github)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![Cost: $0](https://img.shields.io/badge/Cost-%240%20forever-brightgreen?style=flat-square)](#technology-stack)
-[![Made in India](https://img.shields.io/badge/Made%20in-India%20%F0%9F%87%AE%20F0%9F%87%B3-orange?style=flat-square)](#)
+[![Made in India](https://img.shields.io/badge/Made%20in-India-orange?style=flat-square)](#)
 
 **GigTrack** is a free, mobile-first web dashboard for India's 15 million+ gig workers. It pulls earnings from every platform you work on into one screen, logs your business expenses, and tells you exactly how much tax you owe — under both the old and new regimes — in under two minutes.
 
