@@ -67,11 +67,11 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 
 | Layer | Technology | Cost |
 | --- | --- | --- |
-| Frontend | React | Free, open source |
-| Styling | Tailwind CSS | Free, open source |
+| Frontend | React 18 + Vite 6 | Free, open source |
+| Styling | Tailwind CSS v4 | Free, open source |
 | Charts | Chart.js | Free, open source |
 | CSV parsing | PapaParse (client-side) | Free, open source |
-| Auth | Firebase Authentication | Free tier |
+| Auth | Firebase Authentication (optional — runs in local mode without keys) | Free tier |
 | Database | Cloud Firestore | Free tier |
 | Hosting | Firebase Hosting (`*.web.app`) | Free tier |
 | Report export | jsPDF + SheetJS | Free, open source |
@@ -84,43 +84,62 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 
 ```
 GigTrack/
-├── public/                 # static assets
+├── index.html
+├── vite.config.js              # Vite + React + Tailwind v4
+├── .env.local.example          # optional Firebase keys (app runs without them)
 ├── src/
-│   ├── components/         # UI components (Dashboard, Charts, ExpenseForm…)
-│   ├── pages/              # Login, Dashboard, Report
-│   ├── utils/
-│   │   ├── csvParser.js    # PapaParse + platform-specific mapping
-│   │   ├── taxEngine.js    # old vs new regime calculation
-│   │   └── categories.js   # keyword → expense category
-│   └── firebase.js         # auth + firestore config
-├── docs/
-│   └── GigTrack_Problem_Statement_and_Proposed_Solution.pdf
-└── README.md
+│   ├── main.jsx / App.jsx      # app shell + tab navigation
+│   ├── index.css               # Tailwind + dark theme
+│   ├── firebase.js             # optional email auth (auto-falls back to local mode)
+│   ├── context/AppContext.jsx  # global state, persisted to localStorage
+│   ├── components/             # Navbar (desktop + mobile bottom nav), StatCard, EmptyState
+│   ├── pages/
+│   │   ├── Login.jsx           # hero landing + email login / demo mode
+│   │   ├── Dashboard.jsx       # stat cards, insight banner, 3 charts, recent activity
+│   │   ├── Earnings.jsx        # CSV import (drag & drop), manual entry, searchable table
+│   │   ├── Expenses.jsx        # auto-categorised expense entry + category breakdown
+│   │   ├── Tax.jsx             # old vs new regime calculator, 44AD toggle, slab table
+│   │   └── Reports.jsx         # PDF/Excel export, data & privacy controls
+│   └── utils/
+│       ├── taxEngine.js        # FY 2025-26 slabs, 87A rebate, 4% cess
+│       ├── csvParser.js        # flexible header detection for all major platforms
+│       ├── projection.js       # annual projection from last-30-day averages
+│       ├── categories.js       # keyword → expense category
+│       ├── exporters.js        # jsPDF + SheetJS report generation
+│       ├── sampleData.js       # believable demo data generator
+│       └── storage.js, format.js
+└── docs/
+    └── GigTrack_Problem_Statement_and_Proposed_Solution.pdf
 ```
 
 ## 🚀 Getting Started
 
-**Prerequisites:** Node.js 18+ and a free [Firebase](https://console.firebase.google.com) project.
+**Prerequisites:** Node.js 18+ only. Nothing else to install — the app runs with zero configuration.
 
 ```bash
 git clone https://github.com/srikishore5727/GigTrack.git
 cd GigTrack
 npm install
+npm run dev          # opens http://localhost:5173
 ```
 
-Create `.env.local` with your Firebase keys:
+Open the app, click **"🚀 Explore with demo data"** — a full month of realistic multi-platform earnings loads instantly. That's the entire demo flow.
 
-```env
-REACT_APP_FIREBASE_API_KEY=your_key
-REACT_APP_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-REACT_APP_FIREBASE_PROJECT_ID=your_project_id
-```
+**Production build:**
 
 ```bash
-npm start          # http://localhost:3000
-npm run build      # production bundle
-firebase deploy    # live on *.web.app (free)
+npm run build        # outputs static site to dist/
+npx vite preview     # serve the production build locally
 ```
+
+**Optional — real email login (Firebase):** the app works fully without it (local mode). To enable accounts:
+
+1. Create a free project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Enable **Authentication → Email/Password**
+3. Copy `.env.local.example` to `.env.local` and fill in your three keys (`VITE_FIREBASE_*`)
+4. Restart `npm run dev`
+
+**Deploy (free):** push `dist/` to Firebase Hosting, Netlify, or Vercel — all static, no server needed.
 
 ## 📅 Build Roadmap
 
