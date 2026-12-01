@@ -54,25 +54,19 @@ Then **3 charts:**
 
 **One-liner:** *"30 seconds on this screen tells a rider more than a full evening of spreadsheet work."*
 
-### Step 2 — Earnings page (the automatic pipeline)
+### Step 2 — Earnings page (one-click import)
 
-**⭐ Lead with this — it answers "does it do everything automatically?":**
+1. **CSV import (the hero feature)** — drag & drop a CSV the platform gives him.
+   - Where do CSVs come from? Every gig platform's **partner/driver portal** has "download earnings report" (Uber Partner Portal, Swiggy Partner app, etc.)
+   - GigTrack's parser is **flexible** — it detects Date/Amount/Description columns by header names, so it works across platforms
+   - Also: **"⚡ One-click sample import"** (demo button) and **"⬇ Sample CSV format"** (shows the expected format)
+2. **Manual entry** — date + amount + description (for riders who never download reports)
+3. **The table** — every record with date, platform badge, description, amount, delete. Search box to filter.
 
-1. **Gmail auto-sync (the hero feature)** — the green card at the top:
-   - *"Every platform already emails payout reports — Swiggy weekly summaries, Uber statements, Zomato payment advices. GigTrack connects to Gmail **once**, scans those emails, and imports every payout **automatically**. Connect once, never enter data again."*
-   - Click **"✉️ Connect Gmail"** → Google's own read-only sign-in popup → inbox scan runs → earning rows appear with source badge
-   - On later visits the button says **"🔁 Sync now"** — new payout emails get picked up automatically (only unseen ones, never duplicates)
-   - **If asked about safety:** *"Read-only Gmail scope, parsing happens in the browser, nothing is uploaded to any server."*
-   - **If Client ID isn't configured yet:** the card shows "Setup needed" — fall through to CSV (below) and say *"auto-sync activates with a 5-minute Google Cloud key, it's in our README"*
-2. **CSV import (the fallback)** — drag & drop a CSV from any platform's partner portal.
-   - GigTrack's parser is **flexible** — it detects Date/Amount/Description columns by header names, so one importer works for Uber, Ola, Swiggy, Zepto, Upwork…
-   - Also: **"⚡ One-click sample import"** (demo button) and **"⬇ Sample CSV format"**
-3. **Manual entry** — date + amount + description (for riders who never download reports)
-4. **The table** — every record with date, platform badge, description, amount, delete. Search box to filter.
+**Demo action:** click one-click sample import → toast: *"Imported 28 sample Uber earnings"* → table count jumps → total updates everywhere in the app.
 
-**Demo action:** Connect Gmail (or click one-click sample import) → rows appear → table count jumps → total updates everywhere in the app.
-
-**Why CSV still exists (judge-proof answer):** *"Gig platforms don't offer personal APIs — partnership approvals take months. Email is the channel every platform already provides, so that's our automatic pipeline today; direct API connectors are the roadmap. CSV covers everyone else."*
+**The "isn't this manual?" answer (judges WILL ask — your roadmap pitch):**
+> *"CSV is our working MVP today — every platform offers it and our parser handles all formats. The automatic path is already designed: India's **Account Aggregator framework** (RBI-regulated, like UPI but for data). The rider connects their bank account **once** with consent — since every platform pays to that ONE account, all income and expenses auto-import. Free for individuals by design. That's our next milestone."*
 
 ### Step 3 — Expenses page (where the tax saving comes from)
 
@@ -117,7 +111,6 @@ Then **3 charts:**
 
 | Feature | Real problem it solves | Value |
 |---|---|---|
-| **Gmail auto-sync** | Manual entry is tedious and abandoned by week 2 | **Connect once → payouts import forever** (fully automatic) |
 | Multi-app CSV import | Income spread across 4+ apps, no combined view | One truth in one place |
 | Auto-categorised expenses | Riders don't know fuel/repair are deductible | Direct tax saving |
 | Old vs new regime comparison | Rules changed; most workers don't know which is cheaper | ₹5,000–₹50,000/year saved for typical riders |
@@ -164,7 +157,7 @@ Then **3 charts:**
 Sheets are free but manual — you still have to type every trip, make pivot tables, and know tax rules. GigTrack does the import, charts, categorisation AND the tax math in one click. Sheets is the problem we replace, not the competitor we fear.
 
 **Q: Isn't this just a CRUD app? Where's the intelligence?**
-Four smart parts: (1) the **Gmail auto-sync engine** — OAuth + inbox search + a payout-email parser that extracts ₹ amounts from real Swiggy/Uber/Zomato email formats, (2) a **flexible CSV parser** that recognises any platform's column format, (3) a **keyword-based expense classifier**, (4) a **tax engine** with slabs, rebates, cess, 44AD and regime comparison — plus annual projection from irregular income.
+Three smart parts: (1) a **flexible CSV parser** that recognises any platform's column format, (2) a **keyword-based expense classifier**, (3) a **tax engine** with slabs, rebates, cess, 44AD and regime comparison — plus the annual projection logic from irregular income.
 
 **Q: How accurate is the tax calculation?**
 We use official FY 2025-26 slabs, 87A rebate rules and 4% cess — hand-verified against expected outputs. It's an estimate (we label it as such); we don't do capital gains, surcharge above ₹50L, or filing itself.
@@ -172,11 +165,11 @@ We use official FY 2025-26 slabs, 87A rebate rules and 4% cess — hand-verified
 **Q: Is my data safe?**
 It stays in your browser's localStorage — no server sees it unless you enable cloud sync. No bank access, no ads, export/delete anytime.
 
-**Q: Why CSV and not direct API?**
-Every platform restricts API access — approval takes months. That's exactly why we built the **Gmail auto-sync**: every platform already emails payout reports, so email IS the working automatic channel today. Connect once → payouts import forever. CSV covers riders who prefer files; direct API connectors are the roadmap.
+**Q: Why CSV and not direct API? Is this manual?**
+Every platform restricts API access — partnership approvals take months, so nobody has a working "Connect Swiggy" button. CSV is what works TODAY for every partner. But the automatic answer is already designed: **India's Account Aggregator framework** (RBI-regulated, like UPI for data). The rider connects their bank account **once** with explicit consent — and since every platform pays to that one account, ALL income AND expenses auto-import. Free for individuals by design, licensed AAs (Setu, Finvu, 15+ others) provide free sandboxes. That's our next milestone; the architecture is in our README roadmap.
 
-**Q: Does the Gmail sync read all my emails?**
-No — read-only scope, and we only *search* for platform payout emails (sender/subject must name Swiggy/Uber/Zomato/etc.), parse the ₹ amount, and store the parsed row locally. The raw email is never stored or sent anywhere; parsing happens entirely in your browser.
+**Q: So what IS the endgame for full automation?**
+One bank connection via the Account Aggregator framework replaces everything: no CSVs, no typing, ever. The consent screen is RBI-regulated — the user sees exactly what's shared and can revoke anytime. We don't need 10 app integrations; we need one account connection, because every gig app pays into that account.
 
 **Q: How is it free to run?**
 React/Tailwind/Chart.js/PapaParse/jsPDF are open source; Firebase free tier covers auth/hosting/DB; the tax engine is plain JavaScript. $0 to build, $0 to host, ₹0 to users.
@@ -197,14 +190,14 @@ Hindi UI, direct API sync, actual government filing — deliberate scope control
 ### 2-minute compressed
 1. Open URL → "free tax dashboard for gig workers" (15s)
 2. 🚀 Demo data → dashboard fills (15s)
-3. Earnings → **Connect Gmail** (or one-click import if OAuth not set up) → rows auto-appear (30s)
+3. Earnings → one-click sample import → rows appear (20s)
 4. Expenses → type petrol → auto-suggest Fuel → add (20s)
 5. Tax → old ₹19,186 vs new ₹0 + verdict (25s)
 6. Reports → export PDF, open it (15s)
 7. Close: "₹0 cost, connect-once auto-sync, privacy-first, built in 3 days" (15s)
 
 ### 4-minute full
-Same flow but linger on: the Gmail auto-sync card ("connect once — never enter data again"), the donut chart ("income split he's never seen"), 44AD toggle ("8% flat — zero paperwork"), and the data-privacy section.
+Same flow but linger on: the donut chart ("income split he's never seen"), 44AD toggle ("8% flat — zero paperwork"), the data-privacy section, and the Account Aggregator roadmap ("next: connect bank once → everything auto-imports").
 
 ### If something breaks mid-demo
 - Charts slow → "let me show you the tax engine instead" (Tax page never fails — pure math)
@@ -217,11 +210,11 @@ Same flow but linger on: the Gmail auto-sync card ("connect once — never enter
 ## 9. Honest limitations (know them so they don't surprise you)
 
 1. Tax is an **estimate** — not filing, no surcharge >₹50L, no capital gains
-2. Gmail auto-sync needs a **free Google Client ID** (5-min one-time setup, in README) — without it, show CSV import instead; parsing is email-format based, unusual formats may need CSV
+2. CSV import needs a **sample/manual fallback** for unknown formats (parser handles common ones)
 3. **Hindi/regional UI** is future scope
 4. Demo data is **generated**, not from a real rider
 5. Firebase email login needs **their** config keys — demo mode needs none
-6. Direct platform API connectors are **roadmap** (platforms don't offer personal APIs today)
+6. Full auto-import via **Account Aggregator** is the roadmap (sandbox-ready, free for users) — today's MVP uses CSV
 
 ---
 

@@ -41,8 +41,7 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 
 ## ✨ Features (MVP)
 
-- [x] **Gmail auto-sync** — connect once; platform earning emails (Swiggy, Uber, Zomato, Blinkit, Zepto…) are parsed and imported automatically — zero manual entry
-- [x] **Multi-platform CSV import** — drag & drop fallback from Uber, Ola, Swiggy, Zepto, Upwork, Freelancer + one-click sample data
+- [x] **Multi-platform CSV import** — drag & drop from Uber, Ola, Swiggy, Zepto, Upwork, Freelancer + one-click sample data (parser auto-detects each platform's column format)
 - [x] **Earnings dashboard** — daily / weekly / monthly trends + platform-wise breakdown
 - [x] **Expense tracker** — manual entry with keyword-based auto-categorisation (fuel, maintenance, phone…)
 - [x] **Tax calculator** — old regime vs new regime, computed live with FY 2025-26 slabs, 87A rebate, 4% cess, Section 44AD
@@ -50,6 +49,7 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 - [x] **Exportable reports** — one-click PDF / Excel summary for filing and records
 - [x] **Free account** — email signup, data stored locally by default
 - [x] **Annual projection** — irregular gig income projected from last-30-day averages
+- [ ] **Account Aggregator bank connection** — consent-based auto-import of all transactions *(roadmap — see Future Scope)*
 - [ ] Hindi & regional language UI *(next)*
 - [ ] Direct platform API connectors *(next)*
 
@@ -59,12 +59,11 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 | --- | --- | --- |
 | 0:30 | Setup | Live URL opens in a browser |
 | 0:30 | Sign-up | One-click "Explore with demo data" |
-| 1:00 | Auto-sync | "Connect Gmail" → earning emails auto-imported into the dashboard |
-| 0:30 | CSV import | Sample CSV dropped as fallback → dashboard fills instantly |
+| 1:00 | CSV import | Sample CSV dropped → dashboard fills instantly |
 | 0:45 | Expense | Fuel expense added → auto-category suggested |
 | 0:45 | Tax | Old ₹19,186 vs New ₹0 → savings verdict updates live |
 | 0:30 | Report | "Export PDF" → file opens |
-| 2:00 | Q&A | Zero-cost model, privacy design, roadmap |
+| 2:00 | Q&A | Zero-cost model, privacy design, Account Aggregator roadmap |
 
 ## 🛠️ Technology Stack
 
@@ -104,7 +103,6 @@ GigTrack/
 │   │   ├── Tax.jsx             # old vs new regime calculator, 44AD toggle, slab table
 │   │   └── Reports.jsx         # PDF/Excel export, data & privacy controls
 │   └── utils/
-│       ├── gmail.js            # Gmail auto-sync: OAuth + inbox scan + ₹ parsing
 │       ├── taxEngine.js        # FY 2025-26 slabs, 87A rebate, 4% cess
 │       ├── csvParser.js        # flexible header detection for all major platforms
 │       ├── projection.js       # annual projection from last-30-day averages
@@ -143,16 +141,6 @@ npx vite preview     # serve the production build locally
 3. Copy `.env.local.example` to `.env.local` and fill in your three keys (`VITE_FIREBASE_*`)
 4. Restart `npm run dev`
 
-**Optional — Gmail auto-sync ("Connect Gmail" auto-import):** needs a free Google OAuth Client ID (~5 minutes, one-time):
-
-1. Go to [console.cloud.google.com](https://console.cloud.google.com) → create a project (any name, e.g. `gigtrack`)
-2. **APIs & Services → Library** → search **Gmail API** → click **Enable**
-3. **APIs & Services → OAuth consent screen** → *External* → fill app name + your email → Save (skip scopes, add test users if prompted)
-4. **APIs & Services → Credentials → Create Credentials → OAuth client ID** → type **Web application** → under *Authorized JavaScript origins* add your URL (`http://localhost:5173` for dev, plus your deployed URL later) → **Create**
-5. Copy the **Client ID** into `.env.local` as `VITE_GOOGLE_CLIENT_ID=...` → restart `npm run dev`
-
-Without this key the app still works fully — the sync button just shows a setup hint and CSV import remains available. Data access is **read-only** (`gmail.readonly`) and parsing happens entirely in the browser.
-
 **Deploy (free):** push `dist/` to Firebase Hosting, Netlify, or Vercel — all static, no server needed.
 
 ## 📅 Build Roadmap
@@ -173,15 +161,16 @@ Without this key the app still works fully — the sync button just shows a setu
 ## 🔒 Privacy
 
 - Income data stays in **browser localStorage** by default — cloud sync is opt-in
-- No bank account linking, no ads, no data selling
+- No ads, no data selling, no third-party trackers
 - Export or delete your data any time
 
 ## 🗺️ Future Scope
 
-1. Hindi / regional language interface
-2. Direct (opt-in) API connectors for major gig platforms
-3. GST guidance for high-earning freelancers
-4. Push reminders for advance-tax deadlines
+1. **Account Aggregator (AA) bank connection** — India's RBI-regulated consent framework. The rider connects their bank account **once** with explicit consent, and every platform payout (Swiggy, Uber, Zepto — they all pay to the same bank account) plus every business expense (fuel, phone) is imported automatically. Free for individuals by design; sandboxes available today from Setu, Finvu and 15+ licensed AAs. This eliminates manual entry entirely — CSV stays as the fallback.
+2. Hindi / regional language interface
+3. Direct (opt-in) API connectors for major gig platforms
+4. GST guidance for high-earning freelancers
+5. Push reminders for advance-tax deadlines
 
 ## 👥 Team
 

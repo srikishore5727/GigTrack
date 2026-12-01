@@ -3,7 +3,6 @@ import { useApp } from '../context/AppContext'
 import EmptyState from '../components/EmptyState'
 import { inr, formatDate, todayISO, uid } from '../utils/format'
 import { parseEarningsCSV, buildSampleCSV } from '../utils/csvParser'
-import { googleClientId, requestGmailToken, syncGmailEarnings, gmailErrorMessage } from '../utils/gmail'
 
 const PLATFORMS = ['Uber', 'Ola', 'Swiggy', 'Zomato', 'Zepto', 'Blinkit', 'Rapido', 'Upwork', 'Freelancer', 'Other']
 
@@ -14,41 +13,7 @@ export default function Earnings() {
   const [feedback, setFeedback] = useState(null) // {type:'ok'|'err', msg}
   const [query, setQuery] = useState('')
   const [manual, setManual] = useState({ date: todayISO(), amount: '', description: '' })
-  const [gmailToken, setGmailToken] = useState(null)
-  const [syncing, setSyncing] = useState(false)
-  const [syncMsg, setSyncMsg] = useState(null) // {type:'ok'|'err', msg}
   const fileRef = useRef(null)
-
-  // ── Gmail auto-sync: connect once → platform earning emails auto-import ──
-  async function handleGmailSync() {
-    setSyncing(true)
-    setSyncMsg(null)
-    try {
-      const token = gmailToken || (await requestGmailToken())
-      if (!gmailToken) setGmailToken(token)
-      const seenKey = 'gigtrack_gmail_seen'
-      const seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]')
-      const { rows, seenIds: newSeen, scanned } = await syncGmailEarnings({ token, seenIds })
-      localStorage.setItem(seenKey, JSON.stringify(newSeen.slice(-200)))
-      if (rows.length) {
-        importEarnings(rows)
-        setSyncMsg({
-          type: 'ok',
-          msg: `🔁 Auto-imported ${rows.length} earning email(s) from your inbox (scanned ${scanned}). Sync again anytime — new reports are picked up automatically.`,
-        })
-        notify(`Gmail sync: ${rows.length} new earning(s) imported.`)
-      } else {
-        setSyncMsg({
-          type: 'ok',
-          msg: `Inbox scanned (${scanned} matching emails) — no new earning reports yet. New Swiggy/Uber/Zomato payout emails will be imported on your next sync.`,
-        })
-      }
-    } catch (err) {
-      setSyncMsg({ type: 'err', msg: gmailErrorMessage(err.message) })
-    } finally {
-      setSyncing(false)
-    }
-  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -128,44 +93,6 @@ export default function Earnings() {
       <div>
         <h1 className="text-xl font-bold text-white">Earnings</h1>
         <p className="text-sm text-slate-400">Import platform CSVs or add income manually — everything lands in one place.</p>
-      </div>
-
-      {/* ⭐ Auto-sync card — the automatic pipeline (hero) */}
-      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-slate-900 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-[240px] flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">🔁</span>
-              <h2 className="text-sm font-bold text-white">Auto-sync your apps — zero manual entry</h2>
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-400">
-                {googleClientId ? 'Live' : 'Setup needed'}
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Swiggy, Uber, Zomato, Blinkit and Zepto already <b className="text-slate-300">email you earning reports</b>.
-              Connect Gmail <b className="text-slate-300">once</b> — GigTrack scans your inbox, parses every payout
-              email and fills this dashboard <b className="text-slate-300">automatically</b>. Read-only access; nothing
-              is uploaded anywhere.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {['Swiggy', 'Uber', 'Zomato', 'Blinkit', 'Zepto', 'Ola', 'Rapido'].map((p) => (
-                <span key={p} className="rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">{p}</span>
-              ))}
-            </div>
-          </div>
-          <button
-            onClick={handleGmailSync}
-            disabled={syncing}
-            className="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-emerald-400 disabled:opacity-60"
-          >
-            {syncing ? '⏳ Scanning inbox…' : gmailToken ? '🔁 Sync now' : ' connect Gmail — auto-import'}
-          </button>
-        </div>
-        {syncMsg && (
-          <p className={`mt-3 rounded-lg px-3 py-2 text-xs ${syncMsg.type === 'ok' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-red-500/10 text-red-300'}`}>
-            {syncMsg.msg}
-          </p>
-        )}
       </div>
 
       {/* Import card */}
