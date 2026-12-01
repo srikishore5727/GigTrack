@@ -41,13 +41,15 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 
 ## ✨ Features (MVP)
 
-- [x] **Multi-platform CSV import** — one-click upload from Uber, Ola, Swiggy, Zepto, Upwork, Freelancer
+- [x] **Gmail auto-sync** — connect once; platform earning emails (Swiggy, Uber, Zomato, Blinkit, Zepto…) are parsed and imported automatically — zero manual entry
+- [x] **Multi-platform CSV import** — drag & drop fallback from Uber, Ola, Swiggy, Zepto, Upwork, Freelancer + one-click sample data
 - [x] **Earnings dashboard** — daily / weekly / monthly trends + platform-wise breakdown
 - [x] **Expense tracker** — manual entry with keyword-based auto-categorisation (fuel, maintenance, phone…)
-- [x] **Tax calculator** — old regime vs new regime, computed live with current FY slabs
-- [x] **Savings insight** — plain-English tips like *"Switching to the new regime saves ₹2,000 this year"*
+- [x] **Tax calculator** — old regime vs new regime, computed live with FY 2025-26 slabs, 87A rebate, 4% cess, Section 44AD
+- [x] **Savings insight** — plain-English tips like *"Switching to the NEW regime saves you ₹19,186 this year"*
 - [x] **Exportable reports** — one-click PDF / Excel summary for filing and records
 - [x] **Free account** — email signup, data stored locally by default
+- [x] **Annual projection** — irregular gig income projected from last-30-day averages
 - [ ] Hindi & regional language UI *(next)*
 - [ ] Direct platform API connectors *(next)*
 
@@ -55,11 +57,12 @@ No bank access. No ads. No server-side profiling. Your data stays in your browse
 
 | Time | Step | What the judge sees |
 | --- | --- | --- |
-| 1:00 | Setup | Live URL opens in a mobile browser |
-| 0:30 | Sign-up | Quick email login |
-| 1:00 | CSV import | Sample Uber CSV dropped → dashboard fills instantly |
+| 0:30 | Setup | Live URL opens in a browser |
+| 0:30 | Sign-up | One-click "Explore with demo data" |
+| 1:00 | Auto-sync | "Connect Gmail" → earning emails auto-imported into the dashboard |
+| 0:30 | CSV import | Sample CSV dropped as fallback → dashboard fills instantly |
 | 0:45 | Expense | Fuel expense added → auto-category suggested |
-| 0:45 | Tax | Toggle old/new regime → savings number updates live |
+| 0:45 | Tax | Old ₹19,186 vs New ₹0 → savings verdict updates live |
 | 0:30 | Report | "Export PDF" → file opens |
 | 2:00 | Q&A | Zero-cost model, privacy design, roadmap |
 
@@ -101,6 +104,7 @@ GigTrack/
 │   │   ├── Tax.jsx             # old vs new regime calculator, 44AD toggle, slab table
 │   │   └── Reports.jsx         # PDF/Excel export, data & privacy controls
 │   └── utils/
+│       ├── gmail.js            # Gmail auto-sync: OAuth + inbox scan + ₹ parsing
 │       ├── taxEngine.js        # FY 2025-26 slabs, 87A rebate, 4% cess
 │       ├── csvParser.js        # flexible header detection for all major platforms
 │       ├── projection.js       # annual projection from last-30-day averages
@@ -138,6 +142,16 @@ npx vite preview     # serve the production build locally
 2. Enable **Authentication → Email/Password**
 3. Copy `.env.local.example` to `.env.local` and fill in your three keys (`VITE_FIREBASE_*`)
 4. Restart `npm run dev`
+
+**Optional — Gmail auto-sync ("Connect Gmail" auto-import):** needs a free Google OAuth Client ID (~5 minutes, one-time):
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) → create a project (any name, e.g. `gigtrack`)
+2. **APIs & Services → Library** → search **Gmail API** → click **Enable**
+3. **APIs & Services → OAuth consent screen** → *External* → fill app name + your email → Save (skip scopes, add test users if prompted)
+4. **APIs & Services → Credentials → Create Credentials → OAuth client ID** → type **Web application** → under *Authorized JavaScript origins* add your URL (`http://localhost:5173` for dev, plus your deployed URL later) → **Create**
+5. Copy the **Client ID** into `.env.local` as `VITE_GOOGLE_CLIENT_ID=...` → restart `npm run dev`
+
+Without this key the app still works fully — the sync button just shows a setup hint and CSV import remains available. Data access is **read-only** (`gmail.readonly`) and parsing happens entirely in the browser.
 
 **Deploy (free):** push `dist/` to Firebase Hosting, Netlify, or Vercel — all static, no server needed.
 
